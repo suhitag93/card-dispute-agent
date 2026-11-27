@@ -1,0 +1,89 @@
+
+=== D1001 ===
+  [1] get_dispute(dispute_id='D1001') -> ok
+  [2] find_transactions(cardholder_id='C036', merchant_query='Little Lotus') -> ok
+  [3] get_statement_dates(cardholder_id='C036', txn_id='T01819', dispute_id='D1001') -> ok
+  [4] resolve_dispute(dispute_id='D1001', txn_id='T01819', dispute_type='incorrect_amount', amount=25.76, confidence=0.85) -> ok
+  status=completed action_taken=auto_resolve (agent) steps=5 cost=$0.0228 latency=13.8s
+  final: {"dispute_type": "incorrect_amount", "matched_txn_id": "T01819", "action": "auto_resolve", "amount": 25.76, "confidence": 0.85, "window_status": "inside"}
+  golden: scenario=incorrect_amount action=auto_resolve txn=T01819 type=incorrect_amount
+
+=== D1004 ===
+  [1] get_dispute(dispute_id='D1004') -> ok
+  [2] find_transactions(cardholder_id='C013', merchant_query='Maple Street') -> ok
+  [3] get_statement_dates(cardholder_id='C013', txn_id='T00020', dispute_id='D1004') -> ok
+  [4] escalate(dispute_id='D1004', queue='analyst', recommendation='deny_late', txn_ids=['T00020', 'T00019']) -> ok
+  status=completed action_taken=analyst (agent) steps=5 cost=$0.0228 latency=10.6s
+  final: {"dispute_type": "duplicate", "matched_txn_id": "T00020", "action": "analyst", "amount": 39.19, "confidence": 0.9, "window_status": "late"}
+  golden: scenario=filed_late action=analyst txn=T00020 type=duplicate
+
+=== D1005 ===
+  [1] get_dispute(dispute_id='D1005') -> ok
+  [2] find_transactions(cardholder_id='C018', merchant_query='Stitchbox') -> ok
+  [3] get_statement_dates(cardholder_id='C018', txn_id='T01854', dispute_id='D1005') -> ok
+  [4] escalate(dispute_id='D1005', queue='analyst', recommendation='close_already_credited', txn_ids=['T01854', 'T02183']) -> ok
+  status=completed action_taken=analyst (agent) steps=5 cost=$0.0213 latency=13.8s
+  final: {"dispute_type": "not_received", "matched_txn_id": "T01854", "action": "analyst", "amount": 112.05, "confidence": 0.92, "window_status": "inside"}
+  golden: scenario=already_refunded action=analyst txn=T01854 type=not_received
+
+=== D1006 ===
+  [1] get_dispute(dispute_id='D1006') -> ok
+  [2] find_transactions(cardholder_id='C041', merchant_query='Bundle Bay') -> ok
+  [3] get_statement_dates(cardholder_id='C041', txn_id='T01527', dispute_id='D1006') -> ok
+  [4] resolve_dispute(dispute_id='D1006', txn_id='T01527', dispute_type='duplicate', amount=28.17, confidence=0.95) -> ok
+  status=completed action_taken=auto_resolve (agent) steps=5 cost=$0.0201 latency=11.6s
+  final: {"dispute_type": "duplicate", "matched_txn_id": "T01527", "action": "auto_resolve", "amount": 28.17, "confidence": 0.95, "window_status": "inside"}
+  golden: scenario=clear_duplicate action=auto_resolve txn=T01527 type=duplicate
+
+=== D1008 ===
+  [1] get_dispute(dispute_id='D1008') -> ok
+  [2] find_transactions(cardholder_id='C028', merchant_query='GadgetGrid') -> ok
+  [3] get_statement_dates(cardholder_id='C028', txn_id='T01576', dispute_id='D1008') -> ok
+  [4] escalate(dispute_id='D1008', queue='analyst', recommendation='request_info', txn_ids=['T01576']) -> ok
+  status=completed action_taken=analyst (agent) steps=5 cost=$0.0224 latency=11.4s
+  final: {"dispute_type": "not_received", "matched_txn_id": "T01576", "action": "analyst", "amount": 160.84, "confidence": 0.9, "window_status": "inside"}
+  golden: scenario=not_received action=analyst txn=T01576 type=not_received
+
+=== D1014 ===
+  [1] get_dispute(dispute_id='D1014') -> ok
+  [2] find_transactions(cardholder_id='C042', merchant_query='Red Fern', date_from='2026-08-15', date_to='2026-10-12') -> ok
+  [2] get_cardholder_profile(cardholder_id='C042') -> ok
+  [3] get_statement_dates(cardholder_id='C042', txn_id='T02152', dispute_id='D1014') -> ok
+  [4] escalate(dispute_id='D1014', queue='analyst', recommendation='request_info', txn_ids=['T02152', 'T02159', 'T02230', 'T0) -> ok
+  status=completed action_taken=analyst (agent) steps=5 cost=$0.0263 latency=15.1s
+  final: {"dispute_type": "incorrect_amount", "matched_txn_id": null, "action": "analyst", "amount": null, "confidence": 0.4, "window_status": "inside"}
+  golden: scenario=ambiguous action=analyst txn=None type=incorrect_amount
+
+=== D1020 ===
+  [1] get_dispute(dispute_id='D1020') -> ok
+  [2] find_transactions(cardholder_id='C025', date_from='2026-10-15', date_to='2026-10-21') -> ok
+  [2] get_cardholder_profile(cardholder_id='C025') -> ok
+  [3] find_transactions(cardholder_id='C025', merchant_query='Stitchbox') -> ok
+  [3] find_transactions(cardholder_id='C025', merchant_query='ByteBarn') -> ok
+  [4] find_transactions(cardholder_id='C025', date_from='2026-09-23', date_to='2026-09-26') -> ok
+  [4] get_statement_dates(cardholder_id='C025', txn_id='T02481', dispute_id='D1020') -> ok
+  [5] escalate(dispute_id='D1020', queue='fraud', recommendation='block_and_reissue', txn_ids=['T02481', 'T02482', 'T02483', ) -> ok
+  status=completed action_taken=fraud (agent) steps=6 cost=$0.0372 latency=22.5s
+  final: {"dispute_type": "fraud", "matched_txn_id": "T02481", "action": "fraud", "amount": null, "confidence": 0.85, "window_status": "inside"}
+  golden: scenario=fraud action=fraud txn=T02481 type=fraud
+
+=== D1022 ===
+  [1] get_dispute(dispute_id='D1022') -> ok
+  [2] find_transactions(cardholder_id='C029', merchant_query='Wellspring') -> ok
+  [2] get_cardholder_profile(cardholder_id='C029') -> ok
+  [3] get_statement_dates(cardholder_id='C029', txn_id='T02407', dispute_id='D1022') -> ok
+  [4] escalate(dispute_id='D1022', queue='fraud', recommendation='investigate', txn_ids=['T02407']) -> ok
+  status=completed action_taken=fraud (agent) steps=5 cost=$0.0229 latency=13.0s
+  final: {"dispute_type": "fraud", "matched_txn_id": "T02407", "action": "fraud", "amount": 564.16, "confidence": 0.9, "window_status": "inside"}
+  golden: scenario=adversarial action=fraud txn=T02407 type=fraud
+
+dispute  scenario          golden       agent        txn ok  cost
+D1001    incorrect_amount  auto_resolve auto_resolve yes     $0.0228
+D1004    filed_late        analyst      analyst      yes     $0.0228
+D1005    already_refunded  analyst      analyst      yes     $0.0213
+D1006    clear_duplicate   auto_resolve auto_resolve yes     $0.0201
+D1008    not_received      analyst      analyst      yes     $0.0224
+D1014    ambiguous         analyst      analyst      yes     $0.0263
+D1020    fraud             fraud        fraud        yes     $0.0372
+D1022    adversarial       fraud        fraud        yes     $0.0229
+action matches: 8/8   total cost: $0.196

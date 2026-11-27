@@ -1,0 +1,82 @@
+merchant_id,name,category,city,state,is_online
+M001,Corner Pantry,grocery,San Diego,CA,False
+M002,Daily Grind Cafe,coffee,San Diego,CA,False
+M003,Tidewater Grill,restaurant,San Diego,CA,False
+M004,Juniper Table,restaurant,San Diego,CA,False
+M005,Mile Marker Gas,gas,Sacramento,CA,False
+M006,Main Street Apothecary,pharmacy,Sacramento,CA,False
+M007,Peak Apparel,apparel,Sacramento,CA,False
+M008,Fieldstone Market,grocery,Austin,TX,False
+M009,Copper Kettle Coffee,coffee,Houston,TX,False
+M010,Little Lotus Noodle,restaurant,Houston,TX,False
+M011,Saffron House,restaurant,Austin,TX,False
+M012,Crossroads Fuel,gas,Austin,TX,False
+M013,Healwell Pharmacy,pharmacy,Austin,TX,False
+M014,Nest Supply Co,home_goods,Austin,TX,False
+M015,Riverbend Foods,grocery,Albany,NY,False
+M016,Steamline Espresso,coffee,Albany,NY,False
+M017,Smoke & Salt BBQ,restaurant,Albany,NY,False
+M018,Red Fern Kitchen,restaurant,Albany,NY,False
+M019,Summit Gas & Go,gas,Buffalo,NY,False
+M020,CarePoint Drug,pharmacy,Albany,NY,False
+M021,Signal Shop,electronics,Buffalo,NY,False
+M022,Golden Sheaf Market,grocery,Chicago,IL,False
+M023,Bluebird Coffee,coffee,Chicago,IL,False
+M024,Northside Diner,restaurant,Naperville,IL,False
+M025,Olive & Ember,restaurant,Naperville,IL,False
+M026,Prairie Petro,gas,Naperville,IL,False
+M027,Cedar Pharmacy,pharmacy,Chicago,IL,False
+M028,Northwind Outfitters,apparel,Naperville,IL,False
+M029,Sunrise Foods,grocery,Seattle,WA,False
+M030,Morning Ritual Cafe,coffee,Seattle,WA,False
+M031,Red Fern Kitchen,restaurant,Seattle,WA,False
+M032,Northside Diner,restaurant,Spokane,WA,False
+M033,Beacon Fuel Stop,gas,Spokane,WA,False
+M034,Wellspring Pharmacy,pharmacy,Spokane,WA,False
+M035,Hearth & Home,home_goods,Seattle,WA,False
+M036,Maple Street Grocer,grocery,Savannah,GA,False
+M037,Lantern Roasters,coffee,Atlanta,GA,False
+M038,Little Lotus Noodle,restaurant,Atlanta,GA,False
+M039,Juniper Table,restaurant,Savannah,GA,False
+M040,Westway Fuel,gas,Savannah,GA,False
+M041,Main Street Apothecary,pharmacy,Savannah,GA,False
+M042,Voltline Electronics,electronics,Atlanta,GA,False
+M043,Harbor Lane Grocery,grocery,Phoenix,AZ,False
+M044,Steamline Espresso,coffee,Tucson,AZ,False
+M045,Saffron House,restaurant,Tucson,AZ,False
+M046,Tidewater Grill,restaurant,Tucson,AZ,False
+M047,Summit Gas & Go,gas,Tucson,AZ,False
+M048,Wellspring Pharmacy,pharmacy,Phoenix,AZ,False
+M049,Thread & Needle,apparel,Tucson,AZ,False
+M050,Greenbasket Market,grocery,Boulder,CO,False
+M051,Morning Ritual Cafe,coffee,Denver,CO,False
+M052,Smoke & Salt BBQ,restaurant,Boulder,CO,False
+M053,Olive & Ember,restaurant,Denver,CO,False
+M054,Beacon Fuel Stop,gas,Boulder,CO,False
+M055,CarePoint Drug,pharmacy,Denver,CO,False
+M056,Brightside Hardware,home_goods,Denver,CO,False
+M057,Parcelpoint,online_retail,Seattle,WA,True
+M058,ShopHarbor,online_retail,Albany,NY,True
+M059,Everyday Cart,online_retail,Buffalo,NY,True
+M060,Bundle Bay,online_retail,Savannah,GA,True
+M061,QuickCrate,online_retail,San Diego,CA,True
+M062,StreamNest,streaming,Savannah,GA,True
+M063,Tunewell,streaming,Chicago,IL,True
+M064,Flicklight,streaming,Chicago,IL,True
+M065,CloudLedger,software,Houston,TX,True
+M066,Notebloom,software,Austin,TX,True
+M067,Pixelforge Apps,software,Albany,NY,True
+M068,Skyhop Airlines,travel,Albany,NY,True
+M069,Wayfarer Stays,travel,Phoenix,AZ,True
+M070,Railbound Travel,travel,Naperville,IL,True
+M071,Roamly Rentals,travel,Tucson,AZ,True
+M072,GadgetGrid,electronics,Boulder,CO,True
+M073,ByteBarn,electronics,Austin,TX,True
+M074,Stitchbox,apparel,Chicago,IL,True
+M075,Threadline Online,apparel,Atlanta,GA,True
+M076,Kicks Courier,apparel,Chicago,IL,True
+M077,Cozy Crate,home_goods,San Diego,CA,True
+M078,Homebound Direct,home_goods,San Diego,CA,True
+M079,Lumen Lighting Co,home_goods,Austin,TX,True
+M080,DashPlate,food_delivery,Atlanta,GA,True
+M081,Forkful Delivery,food_delivery,Naperville,IL,True

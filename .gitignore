@@ -1,0 +1,15 @@
+# Secrets: never commit
+.env
+keys/
+*.p8
+*.pem
+
+# Local tooling and environments
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/
+.DS_Store
+
+# Raw Codex run logs (the .md reports are kept)
+reviews/*.log

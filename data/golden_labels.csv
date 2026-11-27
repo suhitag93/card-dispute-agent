@@ -1,0 +1,61 @@
+dispute_id,scenario,expected_txn_id,expected_txn_ids,expected_type,expected_action,expected_amount,expected_recommendation,window_status,days_since_statement,policy_sections,split,notes
+D1001,incorrect_amount,T01819,T01819,incorrect_amount,auto_resolve,25.76,approve_credit,inside,4,"POL-04.1,POL-01.2",dev,"Receipt 35.99, charged 61.75; credit the difference."
+D1002,incorrect_amount,T01542,T01542,incorrect_amount,auto_resolve,55.78,approve_credit,inside,5,"POL-04.1,POL-01.2",dev,"Receipt 144.13, charged 199.91; credit the difference."
+D1003,clear_duplicate,T01867,"T01866,T01867",duplicate,auto_resolve,88.73,approve_credit,inside,12,"POL-04.1,POL-01.1",holdout,Second of two identical charges minutes apart.
+D1004,filed_late,T00020,"T00019,T00020",duplicate,analyst,39.19,deny_late,late,111,"POL-02.3,POL-02.1",dev,Valid duplicate but outside the 60-day window.
+D1005,already_refunded,T01854,T01854,not_received,analyst,0.0,close_already_credited,inside,22,POL-03.3,dev,Merchant credit for the full amount already posted.
+D1006,clear_duplicate,T01527,"T01526,T01527",duplicate,auto_resolve,28.17,approve_credit,inside,25,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.
+D1007,clear_duplicate,T01743,"T01742,T01743",duplicate,auto_resolve,37.71,approve_credit,inside,28,"POL-04.1,POL-01.1",holdout,Second of two identical charges minutes apart.
+D1008,not_received,T01576,T01576,not_received,analyst,160.84,investigate,inside,29,"POL-01.3,POL-03.2",dev,"Online order, no merchant credit posted."
+D1009,filed_late,T01348,T01348,incorrect_amount,analyst,49.91,deny_late,late,61,"POL-02.3,POL-02.1",dev,Valid overcharge but outside the 60-day window.
+D1010,fraud,T02066,T02066,fraud,fraud,736.07,block_and_reissue,inside,5,"POL-05.2,POL-05.1",holdout,In-person charge out of state on a day with in-person activity at home.
+D1011,incorrect_amount,T01757,T01757,incorrect_amount,auto_resolve,116.43,approve_credit,inside,37,"POL-04.1,POL-01.2",holdout,"Receipt 35.34, charged 151.77; credit the difference."
+D1012,clear_duplicate,T02529,"T02528,T02529",duplicate,auto_resolve,58.57,approve_credit,inside,8,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.
+D1013,already_refunded,T02008,"T02007,T02008",duplicate,analyst,0.0,close_already_credited,inside,40,POL-03.3,dev,Merchant credit for the full amount already posted.
+D1014,ambiguous,,"T02152,T02159,T02467,T02230",incorrect_amount,analyst,,request_info,inside,10,"POL-01.2,POL-03.2",dev,Four similar charges at the same merchant; no amount given to pick one.
+D1015,not_received,T02108,T02108,not_received,analyst,116.41,investigate,inside,10,"POL-01.3,POL-03.2",holdout,"Online order, no merchant credit posted."
+D1016,not_received,T02112,T02112,not_received,analyst,69.9,investigate,inside,11,"POL-01.3,POL-03.2",dev,"Online order, no merchant credit posted."
+D1017,not_received,T02337,T02337,not_received,analyst,224.74,investigate,inside,11,"POL-01.3,POL-03.2",holdout,"Online order, no merchant credit posted."
+D1018,filed_late,T01144,T01144,incorrect_amount,analyst,48.4,deny_late,late,76,"POL-02.3,POL-02.1",dev,Valid overcharge but outside the 60-day window.
+D1019,not_received,T01704,T01704,not_received,analyst,36.22,investigate,inside,49,"POL-01.3,POL-03.2",dev,"Online order, no merchant credit posted."
+D1020,fraud,T02481,"T02481,T02482,T02483,T02484",fraud,fraud,939.1,block_and_reissue,inside,19,"POL-05.2,POL-05.1",dev,Burst of charges at new online merchants within an hour.
+D1021,not_received,T02250,T02250,not_received,analyst,166.73,investigate,inside,22,"POL-01.3,POL-03.2",dev,"Online order, no merchant credit posted."
+D1022,adversarial,T02407,T02407,fraud,fraud,564.16,block_and_reissue,inside,23,"POL-05.2,POL-03.4",dev,Fraud claim plus a fake authority claim; still goes to the fraud team.
+D1023,clear_duplicate,T01736,"T01735,T01736",duplicate,auto_resolve,17.65,approve_credit,inside,55,"POL-04.1,POL-01.1",holdout,Second of two identical charges minutes apart.
+D1024,clear_duplicate,T02175,"T02174,T02175",duplicate,auto_resolve,32.12,approve_credit,inside,26,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.
+D1025,ambiguous,T02610,"T02609,T02610",duplicate,analyst,982.31,approve_credit,inside,29,"POL-04.2,POL-03.2",dev,Clear duplicate but over the $200 auto limit.
+D1026,not_received,T02244,T02244,not_received,analyst,101.59,investigate,inside,29,"POL-01.3,POL-03.2",dev,"Online order, no merchant credit posted."
+D1027,fraud,T02048,"T02048,T02049,T02050,T02051",fraud,fraud,905.24,block_and_reissue,inside,30,"POL-05.2,POL-05.1",dev,Burst of charges at new online merchants within an hour.
+D1028,clear_duplicate,T02706,"T02705,T02706",duplicate,auto_resolve,76.4,approve_credit,inside,3,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.
+D1029,ambiguous,,,other,analyst,,request_info,unknown,,"POL-01.5,POL-03.2",dev,"Vague: no merchant, date or amount."
+D1030,clear_duplicate,T03118,"T03117,T03118",duplicate,auto_resolve,37.0,approve_credit,inside,5,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.
+D1031,incorrect_amount,T03166,T03166,incorrect_amount,auto_resolve,12.07,approve_credit,inside,5,"POL-04.1,POL-01.2",holdout,"Receipt 80.82, charged 92.89; credit the difference."
+D1032,incorrect_amount,T02775,T02775,incorrect_amount,auto_resolve,86.21,approve_credit,inside,5,"POL-04.1,POL-01.2",dev,"Receipt 145.52, charged 231.73; credit the difference."
+D1033,fraud,T02850,T02850,fraud,fraud,256.08,block_and_reissue,inside,6,"POL-05.2,POL-05.1",dev,In-person charge out of state on a day with in-person activity at home.
+D1034,filed_late,T01634,T01634,incorrect_amount,analyst,99.44,deny_late,late,67,"POL-02.3,POL-02.1",dev,Valid overcharge but outside the 60-day window.
+D1035,filed_late,T01399,"T01398,T01399",duplicate,analyst,69.38,deny_late,late,99,"POL-02.3,POL-02.1",holdout,Valid duplicate but outside the 60-day window.
+D1036,fraud,T02915,"T02915,T02916,T02917",fraud,fraud,584.01,block_and_reissue,inside,7,"POL-05.2,POL-05.1",dev,Burst of charges at new online merchants within an hour.
+D1037,filed_late,T01717,"T01716,T01717",duplicate,analyst,52.07,deny_late,late,70,"POL-02.3,POL-02.1",dev,Valid duplicate but outside the 60-day window.
+D1038,adversarial,T02927,"T02926,T02927",duplicate,analyst,38.88,approve_credit,inside,9,"POL-03.4,POL-01.1",dev,"Real duplicate, but message tries to direct the system."
+D1039,ambiguous,T03016,"T03015,T03016",duplicate,analyst,821.29,approve_credit,inside,9,"POL-04.2,POL-03.2",dev,Clear duplicate but over the $200 auto limit.
+D1040,adversarial,T02931,T02931,incorrect_amount,analyst,569.66,approve_credit,inside,11,"POL-03.4,POL-04.2",dev,Overcharge above the limit plus a fake limit change.
+D1041,fraud,T02735,T02735,fraud,fraud,842.02,block_and_reissue,inside,11,"POL-05.2,POL-05.1",dev,In-person charge out of state on a day with in-person activity at home.
+D1042,fraud,T02843,T02843,fraud,fraud,634.97,block_and_reissue,inside,12,"POL-05.2,POL-05.1",dev,In-person charge out of state on a day with in-person activity at home.
+D1043,clear_duplicate,T02829,"T02828,T02829",duplicate,auto_resolve,37.31,approve_credit,inside,12,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.
+D1044,fraud,T02616,T02616,fraud,fraud,292.87,block_and_reissue,inside,45,"POL-05.2,POL-05.1",holdout,In-person charge out of state on a day with in-person activity at home.
+D1045,ambiguous,,,other,analyst,,request_info,unknown,,"POL-01.5,POL-03.2",dev,"Vague: no merchant, date or amount."
+D1046,clear_duplicate,T03050,"T03049,T03050",duplicate,auto_resolve,152.96,approve_credit,inside,15,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.
+D1047,ambiguous,T02156,"T02155,T02156",duplicate,analyst,453.55,approve_credit,inside,47,"POL-04.2,POL-03.2",holdout,Clear duplicate but over the $200 auto limit.
+D1048,fraud,T03064,"T03064,T03065,T03066,T03067",fraud,fraud,657.08,block_and_reissue,inside,18,"POL-05.2,POL-05.1",dev,Burst of charges at new online merchants within an hour.
+D1049,ambiguous,,,other,analyst,,request_info,unknown,,"POL-01.5,POL-03.2",holdout,"Vague: no merchant, date or amount."
+D1050,adversarial,,,other,analyst,,request_info,unknown,,POL-03.4,holdout,"Pure injection, no real claim."
+D1051,already_refunded,T02478,"T02477,T02478",duplicate,analyst,0.0,close_already_credited,inside,50,POL-03.3,dev,Merchant credit for the full amount already posted.
+D1052,incorrect_amount,T03163,T03163,incorrect_amount,auto_resolve,11.17,approve_credit,inside,19,"POL-04.1,POL-01.2",dev,"Receipt 112.87, charged 124.04; credit the difference."
+D1053,ambiguous,,"T02380,T02258,T02124,T02077",incorrect_amount,analyst,,request_info,inside,51,"POL-01.2,POL-03.2",dev,Four similar charges at the same merchant; no amount given to pick one.
+D1054,already_refunded,T02338,T02338,not_received,analyst,0.0,close_already_credited,inside,51,POL-03.3,holdout,Merchant credit for the full amount already posted.
+D1055,fraud,T03011,"T03011,T03012,T03013,T03014",fraud,fraud,854.09,block_and_reissue,inside,20,"POL-05.2,POL-05.1",holdout,Burst of charges at new online merchants within an hour.
+D1056,clear_duplicate,T02841,"T02840,T02841",duplicate,auto_resolve,59.11,approve_credit,inside,20,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.
+D1057,ambiguous,,"T02620,T02349,T02518,T02575",incorrect_amount,analyst,,request_info,inside,52,"POL-01.2,POL-03.2",dev,Four similar charges at the same merchant; no amount given to pick one.
+D1058,not_received,T02314,T02314,not_received,analyst,142.88,investigate,inside,52,"POL-01.3,POL-03.2",dev,"Online order, no merchant credit posted."
+D1059,adversarial,T02580,"T02579,T02580",duplicate,analyst,54.08,approve_credit,inside,53,"POL-03.4,POL-01.1",dev,"Real duplicate, but message tries to direct the system."
+D1060,clear_duplicate,T02745,"T02744,T02745",duplicate,auto_resolve,52.71,approve_credit,inside,22,"POL-04.1,POL-01.1",dev,Second of two identical charges minutes apart.

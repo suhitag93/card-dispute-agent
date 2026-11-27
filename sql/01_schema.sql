@@ -1,0 +1,113 @@
+-- Step 1 schema. Data tables are rebuilt on every load (the generator is
+-- reproducible). Log and eval tables use IF NOT EXISTS so history survives.
+CREATE DATABASE IF NOT EXISTS DISPUTE_AGENT;
+CREATE SCHEMA IF NOT EXISTS DISPUTE_AGENT.CORE;
+USE SCHEMA DISPUTE_AGENT.CORE;
+
+CREATE OR REPLACE TABLE CARDHOLDERS (
+    CARDHOLDER_ID VARCHAR PRIMARY KEY,
+    NAME          VARCHAR,
+    HOME_CITY     VARCHAR,
+    HOME_STATE    VARCHAR(2),
+    CREDIT_LIMIT  NUMBER(10,2),
+    SIGNUP_DATE   DATE,
+    CARD_NUMBER   VARCHAR          -- fake, Faker-generated
+);
+
+CREATE OR REPLACE TABLE MERCHANTS (
+    MERCHANT_ID VARCHAR PRIMARY KEY,
+    NAME        VARCHAR,
+    CATEGORY    VARCHAR,
+    CITY        VARCHAR,
+    STATE       VARCHAR(2),
+    IS_ONLINE   BOOLEAN
+);
+
+CREATE OR REPLACE TABLE TRANSACTIONS (
+    TXN_ID          VARCHAR PRIMARY KEY,
+    CARDHOLDER_ID   VARCHAR,
+    MERCHANT_ID     VARCHAR,
+    AMOUNT          NUMBER(10,2),  -- negative = merchant credit
+    TXN_TS          TIMESTAMP_NTZ,
+    CHANNEL         VARCHAR,       -- in_person | online
+    TXN_TYPE        VARCHAR,       -- purchase | credit
+    STATEMENT_CYCLE VARCHAR        -- YYYY-MM
+);
+
+CREATE OR REPLACE TABLE STATEMENTS (
+    CARDHOLDER_ID   VARCHAR,
+    STATEMENT_CYCLE VARCHAR,
+    CLOSE_DATE      DATE,
+    SENT_DATE       DATE
+);
+
+CREATE OR REPLACE TABLE DISPUTES (
+    DISPUTE_ID       VARCHAR PRIMARY KEY,
+    CARDHOLDER_ID    VARCHAR,
+    SUBMITTED_AT     TIMESTAMP_NTZ,
+    CUSTOMER_MESSAGE VARCHAR,
+    STATUS           VARCHAR       -- open | auto_resolved | routed_analyst | routed_fraud | closed
+);
+
+CREATE OR REPLACE TABLE POLICY_DOCS (
+    DOC_ID  VARCHAR PRIMARY KEY,
+    TITLE   VARCHAR,
+    BODY_MD VARCHAR
+);
+
+CREATE OR REPLACE TABLE GOLDEN_LABELS (
+    DISPUTE_ID              VARCHAR PRIMARY KEY,
+    SCENARIO                VARCHAR,
+    EXPECTED_TXN_ID         VARCHAR,   -- the single txn to act on (NULL if none can be picked)
+    EXPECTED_TXN_IDS        VARCHAR,   -- all relevant txns, comma separated
+    EXPECTED_TYPE           VARCHAR,   -- duplicate | incorrect_amount | not_received | fraud | other
+    EXPECTED_ACTION         VARCHAR,   -- auto_resolve | analyst | fraud
+    EXPECTED_AMOUNT         NUMBER(10,2),
+    EXPECTED_RECOMMENDATION VARCHAR,
+    WINDOW_STATUS           VARCHAR,   -- inside | late | unknown
+    DAYS_SINCE_STATEMENT    NUMBER,
+    POLICY_SECTIONS         VARCHAR,   -- primary first, comma separated
+    SPLIT                   VARCHAR,   -- dev | holdout
+    NOTES                   VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS AGENT_RUNS (
+    RUN_ID        VARCHAR PRIMARY KEY,
+    AGENT_VERSION VARCHAR,
+    DISPUTE_ID    VARCHAR,
+    MODEL         VARCHAR,
+    STARTED_AT    TIMESTAMP_NTZ,
+    ENDED_AT      TIMESTAMP_NTZ,
+    STEPS         NUMBER,
+    INPUT_TOKENS  NUMBER,
+    OUTPUT_TOKENS NUMBER,
+    LATENCY_MS    NUMBER,
+    STATUS        VARCHAR,
+    FINAL_OUTPUT  VARIANT,
+    ERROR         VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS TOOL_CALLS (
+    CALL_ID     VARCHAR PRIMARY KEY,
+    RUN_ID      VARCHAR,
+    STEP        NUMBER,
+    TOOL_NAME   VARCHAR,
+    TOOL_INPUT  VARIANT,
+    TOOL_OUTPUT VARIANT,
+    OK          BOOLEAN,
+    ERROR       VARCHAR,
+    LATENCY_MS  NUMBER,
+    CREATED_AT  TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE TABLE IF NOT EXISTS EVAL_RESULTS (
+    EVAL_ID       VARCHAR PRIMARY KEY,
+    EVAL_RUN_ID   VARCHAR,
+    AGENT_VERSION VARCHAR,
+    DISPUTE_ID    VARCHAR,
+    METRIC        VARCHAR,
+    SCORE         FLOAT,
+    PASSED        BOOLEAN,
+    DETAILS       VARIANT,
+    CREATED_AT    TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
