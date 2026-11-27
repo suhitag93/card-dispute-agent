@@ -86,6 +86,13 @@ def run_agent(dispute_id, version="v1", model=AGENT_MODEL, client=None, conn=Non
             if response.stop_reason == "end_turn":
                 final, error = _final_json(response)
                 status = "completed" if error is None else "bad_output"
+                if final is not None:                    # citations must come from this run's searches
+                    cited = set(final.get("policy_sections_cited") or [])
+                    unretrieved = sorted(cited - ctx.policy_sections_seen)
+                    if not cited:                        # Codex #3: a decision must cite its policy
+                        status, error = "bad_citation", "no policy sections cited"
+                    elif unretrieved:
+                        status, error = "bad_citation", f"cited sections never returned by search_policy: {unretrieved}"
                 break
             if response.stop_reason == "pause_turn":
                 continue
@@ -132,4 +139,5 @@ def run_agent(dispute_id, version="v1", model=AGENT_MODEL, client=None, conn=Non
          ctx.outcome, json.dumps(final), error))
     return {"run_id": run_id, "dispute_id": dispute_id, "status": status, "error": error,
             "action_taken": ctx.outcome, "outcome_source": ctx.outcome_source, "final": final,
-            "steps": ctx.step, "tokens": totals, "latency_ms": latency_ms, "tool_log": ctx.tool_log}
+            "steps": ctx.step, "tokens": totals, "latency_ms": latency_ms, "tool_log": ctx.tool_log,
+            "policy_sections_seen": sorted(ctx.policy_sections_seen)}

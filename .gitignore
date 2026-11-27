@@ -13,3 +13,4 @@ __pycache__/
 
 # Raw Codex run logs (the .md reports are kept)
 reviews/*.log
+.cache/

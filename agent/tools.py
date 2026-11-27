@@ -14,6 +14,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import date
 
+from agent import retrieval
 from agent.autonomy import (FILING_WINDOW_DAYS, Facts, Request, check_autonomy,
                             dollar_amounts, is_suspicious)
 
@@ -40,6 +41,7 @@ class RunContext:
     outcome: str = None            # auto_resolve | analyst | fraud, once a terminal tool succeeds
     outcome_source: str = None     # agent | system
     tool_log: list = field(default_factory=list)
+    policy_sections_seen: set = field(default_factory=set)   # every section search_policy returned this run
 
 
 def _str(kind="string"):
@@ -78,6 +80,14 @@ TOOLS = [
      "description": "For a transaction, get its statement cycle, close date and sent date, plus the days from the "
                     "sent date to this dispute's submission and whether that is inside the 60-day filing window.",
      "input_schema": _schema({"cardholder_id": _str(), "txn_id": _str(), "dispute_id": _str()})},
+    {"name": "search_policy", "strict": True,
+     "description": "Search the dispute policy. Ask a short question in policy terms (for example 'duplicate charge "
+                    "auto resolution limit' or 'dispute filed after the window'), not the customer's message. "
+                    "Returns the best matching policy sections with their ids (e.g. POL-04.2) for citing.",
+     "input_schema": _schema({
+         "query": _str(),
+         "k": {"type": "integer", "description": "number of sections to return, 1 to 8 (use 3)"},
+     })},
     {"name": "resolve_dispute", "strict": True,
      "description": "Credit the cardholder and close the dispute. Code checks the autonomy rule and rejects the "
                     "request if it is not allowed; then escalate instead. Call it on its own, after your lookups.",
@@ -214,6 +224,15 @@ def get_statement_dates(ctx, cardholder_id, txn_id, dispute_id):
     return row
 
 
+def search_policy(ctx, query, k):
+    if not query or not query.strip():
+        raise ToolError("query must not be empty")
+    rows = retrieval.search(ctx.conn, query, k=k)
+    ctx.policy_sections_seen.update(r["section_id"] for r in rows)
+    return {"sections": [{"section_id": r["section_id"], "title": r["title"], "text": r["body"],
+                          "score": r["score"]} for r in rows]}
+
+
 # ------------------------------------------------------------------ writes
 def _gather_facts(ctx, txn_id):
     """Everything the autonomy rule needs, read from Snowflake by code."""
@@ -297,6 +316,7 @@ def escalate(ctx, dispute_id, queue, summary, recommendation, txn_ids, source="a
 IMPLEMENTATIONS = {
     "get_dispute": get_dispute, "get_cardholder_profile": get_cardholder_profile,
     "find_transactions": find_transactions, "get_statement_dates": get_statement_dates,
+    "search_policy": search_policy,
     "resolve_dispute": resolve_dispute, "escalate": escalate,
 }
 

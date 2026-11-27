@@ -48,3 +48,10 @@ when it disagrees.
   `base_url` pinned to https://api.anthropic.com: Claude Code sets `ANTHROPIC_BASE_URL` in its shell.
 - Agent outcomes are run-scoped (`RESOLUTIONS`, `ESCALATIONS` keyed by RUN_ID); DISPUTES.STATUS is
   not touched by eval runs. Smoke tests use dev cases only, never holdout.
+
+## Retrieval notes (Step 3)
+- `step3_index_policy.py` rebuilds POLICY_CHUNKS (22 chunks, one per section) from POLICY_DOCS;
+  rerun it whenever a policy changes. Model cache lives in `.cache/fastembed` (gitignored).
+- `step3_eval_retrieval.py` scores retrieval offline (dev only). Agent-style questions: hit@3 100%,
+  hybrid hit@1 67% vs vector 58%. Raw customer messages retrieve poorly (~55% hit@3), so the agent
+  searches with short policy-language questions.
