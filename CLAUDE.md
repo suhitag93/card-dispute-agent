@@ -55,3 +55,13 @@ when it disagrees.
 - `step3_eval_retrieval.py` scores retrieval offline (dev only). Agent-style questions: hit@3 100%,
   hybrid hit@1 67% vs vector 58%. Raw customer messages retrieve poorly (~55% hit@3), so the agent
   searches with short policy-language questions.
+
+## Guardrails and tracing notes (Step 4)
+- Every tool result and error goes to the model as escaped `<data source="tool">…</data>` (`agent/guardrails.py`);
+  `SECURITY_RULES` is appended to every prompt version, so v1 vs v2 stays comparable. The hard defense is still the
+  code-side credit check in `agent/autonomy.py`.
+- Everything the agent writes to Snowflake is masked (full card numbers -> last 4, cardholder name -> [NAME]).
+- `MODEL_TURNS` holds one row per model call; the `TRACE` view plus `step4_trace.py --dispute ID` show one run's path.
+  Apply `sql/03_tracing.sql` with `run_sql_file` (it splits on `;`, so views can't contain one).
+- `scripts/codex_review.sh` closes stdin (`< /dev/null`); without it a backgrounded `codex exec` hangs forever.
+- Codex 0.172 has no `mcp-server` subcommand, so the Claude->Codex MCP link can't connect; reviews use `codex exec`.

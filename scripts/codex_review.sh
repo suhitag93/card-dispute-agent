@@ -33,6 +33,6 @@ codex exec \
   --ephemeral \
   -C "$ROOT" \
   -o "$OUT" \
-  "$PROMPT" > "$ROOT/reviews/step${STEP}_codex.log" 2>&1
+  "$PROMPT" < /dev/null > "$ROOT/reviews/step${STEP}_codex.log" 2>&1   # no stdin: else codex waits for more input
 
 echo "Codex review saved to reviews/step${STEP}_codex.md"

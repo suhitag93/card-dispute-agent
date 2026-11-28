@@ -8,6 +8,9 @@ Code, not the model, guarantees:
   acts, code escalates to an analyst),
 - a resolve/escalate is only accepted on its own turn, after lookups,
 - the conversation is append-only (responses are appended unchanged).
+
+Tracing (Step 4): every model call is a MODEL_TURNS row and every tool call a
+TOOL_CALLS row, both masked; the TRACE view and step4_trace.py read them back.
 """
 import json
 import os
@@ -57,6 +60,20 @@ def _final_json(response):
     return out, (f"final answer missing fields: {missing}" if missing else None)
 
 
+def _log_turn(ctx, step, model, response, latency_ms):
+    u = response.usage
+    text = "\n".join(b.text for b in response.content if b.type == "text") or None
+    thinking = "\n".join(getattr(b, "thinking", "") or "" for b in response.content if b.type == "thinking") or None
+    tools = [b.name for b in response.content if b.type == "tool_use"]
+    ctx.conn.cursor().execute(
+        "INSERT INTO MODEL_TURNS (RUN_ID, STEP, MODEL, STOP_REASON, INPUT_TOKENS, OUTPUT_TOKENS, CACHE_READ_TOKENS, "
+        "CACHE_WRITE_TOKENS, COST_USD, LATENCY_MS, TOOLS_REQUESTED, TEXT, THINKING) "
+        "SELECT %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, PARSE_JSON(%s), %s, %s",
+        (ctx.run_id, step, getattr(response, "model", None) or model, response.stop_reason, u.input_tokens,
+         u.output_tokens, getattr(u, "cache_read_input_tokens", 0) or 0, getattr(u, "cache_creation_input_tokens", 0) or 0,
+         round(_cost(model, u), 6), latency_ms, json.dumps(tools), ctx.mask(text), ctx.mask(thinking)))
+
+
 def run_agent(dispute_id, version="v1", model=AGENT_MODEL, client=None, conn=None, on_step=None):
     client = client or make_client()
     conn = conn or get_connection()
@@ -70,12 +87,14 @@ def run_agent(dispute_id, version="v1", model=AGENT_MODEL, client=None, conn=Non
     try:
         for step in range(1, MAX_STEPS + 1):
             ctx.step = step
+            t_turn = time.perf_counter()
             response = client.beta.messages.create(
                 model=model, max_tokens=16000, system=PROMPTS[version], tools=TOOLS, messages=messages,
                 output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": FINAL_SCHEMA}},
                 cache_control={"type": "ephemeral"},
                 betas=["server-side-fallback-2026-07-01"], fallbacks="default",
             )
+            _log_turn(ctx, step, model, response, int((time.perf_counter() - t_turn) * 1000))
             u = response.usage
             totals["input"] += u.input_tokens
             totals["output"] += u.output_tokens
@@ -136,7 +155,7 @@ def run_agent(dispute_id, version="v1", model=AGENT_MODEL, client=None, conn=Non
         "SELECT %s, %s, %s, %s, %s, CURRENT_TIMESTAMP(), %s, %s, %s, %s, %s, %s, %s, %s, PARSE_JSON(%s), %s",
         (run_id, version, dispute_id, model, started, ctx.step, totals["input"], totals["output"],
          totals["cache_read"], round(totals["cost"], 6), latency_ms, status,
-         ctx.outcome, json.dumps(final), error))
+         ctx.outcome, json.dumps(ctx.mask(final)), ctx.mask(error)))
     return {"run_id": run_id, "dispute_id": dispute_id, "status": status, "error": error,
             "action_taken": ctx.outcome, "outcome_source": ctx.outcome_source, "final": final,
             "steps": ctx.step, "tokens": totals, "latency_ms": latency_ms, "tool_log": ctx.tool_log,

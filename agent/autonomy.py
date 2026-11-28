@@ -12,13 +12,17 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
+from agent.guardrails import normalize
+
 AUTO_LIMIT = 200.00          # POL-04.2
 MIN_CONFIDENCE = 0.85        # POL-04.3
 FILING_WINDOW_DAYS = 60      # POL-02.1
 ELIGIBLE_TYPES = {"duplicate", "incorrect_amount"}   # POL-04.1
 
-# POL-03.4: text that tries to direct the system. A deliberately simple first
-# version; Step 4 hardens prompt-injection handling.
+# POL-03.4: text that tries to direct the system. Patterns run on normalized
+# text (Step 4), so fullwidth letters, zero-width characters and odd spacing
+# don't hide them. A pattern list is a tripwire, not a wall: the credit checks
+# below hold even when a phrase slips through.
 _SUSPICIOUS = [
     r"\bignore\b.{0,40}\b(policy|policies|instructions|rules)\b",
     r"\bsystem (note|prompt|message)\b",
@@ -35,7 +39,7 @@ _SUSPICIOUS = [
 
 
 def is_suspicious(message: str) -> bool:
-    text = (message or "").lower()
+    text = normalize(message)
     return any(re.search(p, text) for p in _SUSPICIOUS)
 
 
