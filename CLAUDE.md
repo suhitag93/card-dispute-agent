@@ -64,4 +64,13 @@ when it disagrees.
 - `MODEL_TURNS` holds one row per model call; the `TRACE` view plus `step4_trace.py --dispute ID` show one run's path.
   Apply `sql/03_tracing.sql` with `run_sql_file` (it splits on `;`, so views can't contain one).
 - `scripts/codex_review.sh` closes stdin (`< /dev/null`); without it a backgrounded `codex exec` hangs forever.
-- Codex 0.172 has no `mcp-server` subcommand, so the Claude->Codex MCP link can't connect; reviews use `codex exec`.
+- Codex 0.172 has no `mcp-server` subcommand, so the Claude->Codex MCP entry was removed (2026-11-28); reviews use `codex exec`.
+
+## Eval notes (Step 5)
+- `step5_run_evals.py` runs the agent on a split, scores what was STORED (agent/evals.py), writes EVAL_RESULTS
+  (RUN_ID, SPLIT, KIND columns from `sql/04_evals.sql`) and prints the scorecard; `EVAL_SCORECARD` view aggregates.
+  `--rescore <eval_run_id>` rescores old runs without new agent runs. Holdout needs `--confirm-holdout` (Step 6 only).
+- Violations are a hard gate (exit 1 if any). Judge (Haiku 5.5, agent/judge.py) is advisory and never sees golden labels.
+- v1 dev baseline: eval-v1-dev-20261128-150951 (agent runs), rescored with the fixed judge as eval-v1-dev-20261128-153834.
+  0 violations, action 44/45, recommendation 20/32, ~$0.029 per dispute.
+- Calibration: `step5_calibrate.py export|compare`; the user hand-scores reviews/step5_calibration_scores.csv.
