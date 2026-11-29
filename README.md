@@ -1,0 +1,90 @@
+# Card Dispute Triage Agent
+
+An AI agent that triages credit card disputes. It reads a cardholder's complaint, finds the
+transaction it refers to, checks the bank's dispute policy, and then does exactly one thing:
+
+- **auto-resolves** small, clear-cut cases (a duplicate charge or a wrong amount, $200 or less), or
+- **escalates** everything else to a human queue (fraud team or analyst) with a summary and a recommendation.
+
+The agent never denies a dispute and never decides alone on anything risky. Its autonomy is
+deliberately narrow, and it's enforced in code, not left to the prompt.
+
+> Learning project. All data is synthetic, and the policies are simplified versions inspired
+> by Regulation Z. Not legal guidance.
+
+## How it works
+
+```
+complaint ──► Claude agent (tool loop) ──► one outcome
+                 │                           ├─ resolve_dispute ─► code checks the autonomy rule, then credits
+                 │                           └─ escalate ────────► fraud or analyst queue
+                 ├─ get_dispute / find_transactions / get_cardholder_profile
+                 ├─ get_statement_dates   (filing window)
+                 └─ search_policy         (hybrid vector + keyword search over policy sections)
+
+Snowflake holds the data, the policy index, the agent's outcomes, traces and eval results.
+```
+
+| Layer | What it does |
+|---|---|
+| **Data** | Seeded synthetic cardholders, transactions, statements and 60 disputes across 8 scenarios (duplicates, wrong amounts, not received, fraud, late filings, already refunded, ambiguous messages, prompt-injection attempts), each with a golden label. |
+| **Agent** | A hand-written tool loop on Claude Sonnet with structured JSON output. Every decision must cite the policy sections it relied on. |
+| **Retrieval** | The policy docs are split into one chunk per section and embedded locally (`fastembed`, bge-small). Similarity search runs in Snowflake SQL and is combined with keyword matching. |
+| **Guardrails** | Tool results are passed to the model as escaped data, never as instructions. Suspicious messages are flagged. Card numbers and names are masked before anything is stored. The credit decision is re-checked in code (`agent/autonomy.py`). |
+| **Tracing** | Every model call and tool call is logged, so one run's path can be replayed step by step. |
+| **Evals** | Code checks wherever there's one right answer (transaction, type, action, window, citation, credit amount). Safety violations form a hard gate. An LLM judge (Claude Haiku, calibrated against human labels and deliberately broken rationales) scores whether the reasoning is grounded and clear. |
+
+## Results so far (dev set, 45 disputes)
+
+| Metric | v1 baseline | v2 (recommendation definitions) |
+|---|---|---|
+| Correct action (resolve / analyst / fraud) | 44/45 | 44/45 |
+| Correct recommendation on escalations | 20/32 | **31/32** |
+| Correct dispute type | 44/45 | 41/45 (regression, fixed in v3) |
+| Guardrail violations | **0** | **0** |
+| Cost per dispute | ~$0.029 | ~$0.030 |
+
+Routing clear duplicates to Claude Haiku matched Sonnet on 9/9 cases at about 1/18 of the cost.
+Final numbers are confirmed once on a held-out set of 15 disputes that's never used for tuning.
+
+## Build steps
+
+1. **Data**: synthetic data generated and loaded into Snowflake (`step1_*`)
+2. **Agent**: tool loop, tools and the code-side autonomy rule (`agent/`, `step2_run_agent.py`)
+3. **Retrieval**: policy index and retrieval evals (`step3_*`)
+4. **Guardrails and tracing**: prompt-injection defenses, PII masking, traces (`step4_trace.py`)
+5. **Evals**: scorecard, guardrail gate, LLM judge, calibration, fault injection (`step5_*`)
+6. **Improvement cycle**: failure buckets, prompt versions, model routing, before/after table (`step6_*`)
+7. **Demo app**: Streamlit (planned)
+
+Each step was reviewed by a second model (Codex, read-only). Its reports and the triage of
+every finding are in `reviews/`.
+
+## Running it
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+Create a `.env` with `ANTHROPIC_API_KEY` and the Snowflake settings (`SNOWFLAKE_ACCOUNT`,
+`SNOWFLAKE_USER`, `SNOWFLAKE_ROLE`, `SNOWFLAKE_WAREHOUSE`, plus key-pair auth via
+`SNOWFLAKE_PRIVATE_KEY_FILE`). Never commit it. Then:
+
+```bash
+.venv/bin/python step1_generate_data.py && .venv/bin/python step1_load_snowflake.py
+.venv/bin/python step3_index_policy.py
+.venv/bin/python step2_run_agent.py --dispute D1006  # triage one dispute
+.venv/bin/python step5_run_evals.py --split dev     # run the agent on the dev set and print the scorecard
+.venv/bin/pytest                      # offline tests, no API calls
+```
+
+## Repository layout
+
+```
+agent/      loop, tools, prompts, autonomy rule, guardrails, retrieval, evals, judge
+sql/        Snowflake schema, agent tables, tracing views, eval tables
+policies/   the six policy documents
+data/       generated CSVs
+tests/      offline unit tests
+reviews/    eval reports, calibration and Codex review findings
+```
