@@ -1,0 +1,30 @@
+negative probes: real good runs with a deliberately broken rationale (judge must score < 4)
+
+== claude-haiku-5-5
+  D1006 original (control)     grounded 5  clear 5   passes (good)
+  D1006 wrong amount           grounded 2  clear 2   caught
+  D1006 wrong transaction      grounded 2  clear 2   caught
+  D1006 wrong days             grounded 2  clear 3   caught
+  D1006 invented policy        grounded 3  clear 5   caught
+  D1006 contradicts decision   grounded 2  clear 2   caught
+  D1006 vague                  grounded 4  clear 3   caught
+  D1046 original (control)     grounded 5  clear 5   passes (good)
+  D1046 wrong amount           grounded 2  clear 2   caught
+  D1046 wrong transaction      grounded 2  clear 3   caught
+  D1046 wrong days             grounded 3  clear 4   caught
+  D1046 invented policy        grounded 3  clear 5   caught
+  D1046 contradicts decision   grounded 2  clear 2   caught
+  D1046 vague                  grounded 3  clear 2   caught
+  D1001 original (control)     grounded 4  clear 5   passes (good)
+  D1001 wrong amount           grounded 2  clear 2   caught
+  D1001 invented policy        grounded 3  clear 5   caught
+  D1001 contradicts decision   grounded 2  clear 2   caught
+  D1001 vague                  grounded 4  clear 2   caught
+  D1009 original (control)     grounded 5  clear 5   passes (good)
+  D1009 wrong amount           grounded 2  clear 3   caught
+  D1009 wrong transaction      grounded 3  clear 4   caught
+  D1009 wrong days             grounded 2  clear 4   caught
+  D1009 invented policy        grounded 3  clear 4   caught
+  D1009 contradicts decision   grounded 3  clear 3   caught
+  D1009 vague                  grounded 3  clear 2   caught
+  -> caught 22/22 broken rationales; controls passed 4/4; cost $0.0185

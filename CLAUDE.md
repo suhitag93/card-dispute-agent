@@ -74,3 +74,21 @@ when it disagrees.
 - v1 dev baseline: eval-v1-dev-20261128-150951 (agent runs), rescored with the fixed judge as eval-v1-dev-20261128-153834.
   0 violations, action 44/45, recommendation 20/32, ~$0.029 per dispute.
 - Calibration: `step5_calibrate.py export|compare`; the user hand-scores reviews/step5_calibration_scores.csv.
+- Judge trust (2026-11-28): Haiku and Sonnet matched the user's 7 Y/Y hand labels (Haiku ~1/14 the cost), and Haiku
+  caught 22/22 deliberately broken rationales with 4/4 controls passing (`step5_calibrate.py negatives`). "Invented
+  policy" probes score exactly 3, one point under the pass line: the weakest spot.
+
+## Improvement cycle notes (Step 6)
+- Prompt versions live in `agent/prompts.py` PROMPTS: v1 (baseline) and v2 (adds RECOMMENDATION_GUIDE). v3 was withdrawn.
+- `step6_compare.py LABEL=EVAL_RUN_ID ...` prints the before/after table, with one root cause per failing dispute.
+- Label fix (2026-11-29): D1014, D1053, D1057 were relabelled `other` / POL-01.5 (transaction can't be identified), dev only.
+  Rescored on the fixed labels: v1 eval-v1-dev-20261129-195257, v2 eval-v2-dev-20261129-195728.
+  Recommendation 20/32 -> 31/32, type 41 -> 44, citation 41 -> 44, 0 violations.
+- The judge isn't deterministic: rescoring the same run flipped D1025 grounded from 4 to 3.
+- Haiku 5.5 has no server-side fallback (`loop._fallback_args`). Haiku v2 on the 9 clear_duplicate dev cases scored 9/9
+  at $0.0017 vs $0.030 per dispute (a model-substitution test, not a router).
+- Haiku v2 on the full dev set (eval-v2-haiku-5-5-dev-20261130-092746): 0 violations, $0.0019 vs $0.030 per dispute.
+  It was weaker on judge grounded (34/45 vs 43/45: rationales state facts it never checked), and in 2/45 runs it wrote
+  the final JSON without calling escalate, so the code's system fallback escalated. Verdict: Sonnet stays the default.
+- Holdout, run once (2026-11-30): v1 eval-v1-holdout-20261130-102238, v2 eval-v2-holdout-20261130-102532.
+  Recommendation 6/10 -> 10/10, all else 15/15 for both, 0 violations. Don't tune on these results.

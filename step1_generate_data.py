@@ -445,8 +445,10 @@ for i in range(9):
         cands = [add_txn(ch, m, round(base * rng.uniform(0.85, 1.2), 2), rand_ts(rand_date(cyc))) for _ in range(4)]
         sub = submit_in_window(cyc)
         msg = f"One of my {m['name']} charges in {cands[0]['txn_ts']:%B} was wrong, I think I was overcharged."
-        record("ambiguous", ch, sub, msg, txn_set=cands, dtype="incorrect_amount", action="analyst", amount=None,
-               recommendation="request_info", policy="POL-01.2,POL-03.2",
+        # Step 6 label fix (Codex step 6 #1): POL-01.5 says a dispute whose transaction cannot be
+        # identified is "other", even when the kind of problem is clear. Was incorrect_amount / POL-01.2.
+        record("ambiguous", ch, sub, msg, txn_set=cands, dtype="other", action="analyst", amount=None,
+               recommendation="request_info", policy="POL-01.5,POL-03.2",
                notes="Four similar charges at the same merchant; no amount given to pick one.")
     else:
         cyc = rng.choice(["2026-09", "2026-10"])

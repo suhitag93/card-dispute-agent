@@ -30,6 +30,13 @@ EFFORT = "medium"
 PRICES = {"claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50), "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125)}
 
 
+def _fallback_args(model):
+    # Server-side fallback exists for Sonnet, not Haiku 5.5 (a 400 there). Step 6 routes some runs to Haiku.
+    if model.startswith("claude-haiku"):
+        return {}
+    return {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+
+
 def make_client():
     # Read the key from .env and pin the base URL. Claude Code sets
     # ANTHROPIC_BASE_URL in its own shell; without pinning, the SDK would
@@ -92,7 +99,7 @@ def run_agent(dispute_id, version="v1", model=AGENT_MODEL, client=None, conn=Non
                 model=model, max_tokens=16000, system=PROMPTS[version], tools=TOOLS, messages=messages,
                 output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": FINAL_SCHEMA}},
                 cache_control={"type": "ephemeral"},
-                betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+                **_fallback_args(model),
             )
             _log_turn(ctx, step, model, response, int((time.perf_counter() - t_turn) * 1000))
             u = response.usage

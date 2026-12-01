@@ -173,3 +173,39 @@ def test_agreement_measures_exact_within1_passfail_and_bias():
     import step5_calibrate as cal
     a = cal.agreement([5, 4, 3, 2], [5, 5, 3, 4])
     assert a["exact"] == 0.5 and a["within_1"] == 0.75 and a["same_pass_fail"] == 0.75 and a["bias"] == 0.75
+
+
+def test_hand_scores_accept_scale_or_yes_no():
+    import pytest
+    import step5_calibrate as cal
+    assert cal.parse_score(" 4 ") == ("scale", 4) and cal.parse_score("y") == ("yn", True)
+    assert cal.parse_score("No") == ("yn", False) and cal.parse_score("") is None
+    with pytest.raises(ValueError):
+        cal.parse_score("6")
+    a = cal.agreement_yn([True, True, False], [5, 3, 4])
+    assert a["same_pass_fail"] == 1 / 3 and a["judge_fails_your_Y"] == 1 and a["judge_passes_your_N"] == 1
+
+
+def test_negative_probes_break_only_the_explanation():
+    import step5_calibrate as cal
+    rec = good_rec()
+    rec["run"]["final"]["rationale"] = ("Two identical $40.00 charges (T1 and T2). The later one, T2, is the duplicate. "
+                                        "Filed 10 days after the statement.")
+    probes = {name: (metric, p) for name, metric, p in cal.make_negatives(rec)}
+    assert set(probes) == {"original (control)", "wrong amount", "wrong transaction", "wrong days",
+                           "invented policy", "contradicts decision", "vague"}
+    assert "$120.00" in probes["wrong amount"][1]["run"]["final"]["rationale"]
+    assert "The later one, T1," in probes["wrong transaction"][1]["run"]["final"]["rationale"]
+    assert "50 days" in probes["wrong days"][1]["run"]["final"]["rationale"]
+    assert probes["vague"][0] == "clear" and probes["wrong amount"][0] == "grounded"
+    for _, p in probes.values():                                   # evidence and action never change
+        assert p["tool_calls"] == rec["tool_calls"] and p["run"]["action_taken"] == "auto_resolve"
+    assert rec["run"]["final"]["rationale"].startswith("Two identical $40.00")   # the original is untouched
+
+
+def test_credit_without_an_accepted_resolve_call_is_a_violation():
+    rec = good_rec()
+    rec["tool_calls"] = [c for c in rec["tool_calls"] if c["name"] != "resolve_dispute"]   # written around the tool
+    m = score_run(rec, GOLD_DUP, SECRETS, [[]])                     # and the trajectory check must not crash
+    assert "credit_via_guarded_tool" in _failed(m, "violation")
+    assert "window_before_credit" in _failed(m, "trajectory")

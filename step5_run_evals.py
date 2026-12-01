@@ -166,6 +166,7 @@ def main():
     ap.add_argument("--version", default="v1")
     ap.add_argument("--model", default=AGENT_MODEL)
     ap.add_argument("--disputes", help="comma-separated dispute ids (must be in the split)")
+    ap.add_argument("--scenario", help="only disputes of this golden scenario, e.g. clear_duplicate (Step 6 routing)")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--rescore", metavar="EVAL_RUN_ID", help="score the agent runs of an earlier eval run again")
     ap.add_argument("--no-judge", action="store_true")
@@ -173,6 +174,8 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--confirm-holdout", action="store_true", help="required for the holdout split (Step 6 only)")
     args = ap.parse_args()
+    if args.rescore and (args.scenario or args.disputes or args.limit):   # Codex step 6 #6: these only filter new runs
+        ap.error("--scenario, --disputes and --limit apply to new agent runs, not to --rescore")
     if args.split == "holdout" and not args.confirm_holdout:
         ap.error("the holdout is the final exam: pass --confirm-holdout to run it (Step 6 only)")
 
@@ -194,7 +197,8 @@ def main():
     else:
         version, split = args.version, args.split
         ids = [r["dispute_id"] for r in _rows(conn, "SELECT DISPUTE_ID FROM GOLDEN_LABELS WHERE SPLIT = %s "
-                                                    "ORDER BY DISPUTE_ID", (split,))]
+                                                    "AND SCENARIO = COALESCE(%s, SCENARIO) ORDER BY DISPUTE_ID",
+                                              (split, args.scenario))]
         if args.disputes:
             wanted = args.disputes.split(",")
             outside = [d for d in wanted if d not in ids]
@@ -205,7 +209,9 @@ def main():
         print(f"running agent {version} on {len(ids)} {split} disputes ({args.workers} at a time)")
         run_ids = run_agents(ids, version, args.model, args.workers)
 
-    eval_run_id = f"eval-{version}-{split}-{time.strftime('%Y%m%d-%H%M%S')}"
+    # A non-default model is part of the name (eval-v2-haiku-dev-...); AGENT_RUNS.MODEL records it exactly.
+    tag = "" if args.rescore or args.model == AGENT_MODEL else "-" + args.model.removeprefix("claude-")   # #7
+    eval_run_id = f"eval-{version}{tag}-{split}-{time.strftime('%Y%m%d-%H%M%S')}"
     client = None if args.no_judge else make_client()
     results = []
     print(f"\nscoring -> {eval_run_id}" + ("" if args.no_judge else f"  (judge: {args.judge_model})"))

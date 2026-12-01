@@ -1,0 +1,14 @@
+judge calibration on 7 hand-scored cases (judge passes at >= 4)
+EXPLORATORY: with 7 cases one case moves a rate by 14%; a sanity check of the judge prompt, not proof (Codex step 5 #2)
+
+== claude-haiku-5-5  (cost $0.0048)
+  grounded  (Y/N, n=7) same pass/fail: 100%  judge passed your N: 0  judge failed your Y: 0
+  clear     (Y/N, n=7) same pass/fail: 100%  judge passed your N: 0  judge failed your Y: 0
+  disagreements (pass/fail flips, or 2+ points apart):
+    none
+
+== claude-sonnet-5-5  (cost $0.0679)
+  grounded  (Y/N, n=7) same pass/fail: 100%  judge passed your N: 0  judge failed your Y: 0
+  clear     (Y/N, n=7) same pass/fail: 100%  judge passed your N: 0  judge failed your Y: 0
+  disagreements (pass/fail flips, or 2+ points apart):
+    none

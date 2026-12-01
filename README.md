@@ -40,12 +40,22 @@ Snowflake holds the data, the policy index, the agent's outcomes, traces and eva
 |---|---|---|
 | Correct action (resolve / analyst / fraud) | 44/45 | 44/45 |
 | Correct recommendation on escalations | 20/32 | **31/32** |
-| Correct dispute type | 44/45 | 41/45 (regression, fixed in v3) |
+| Correct dispute type | 41/45 | **44/45** |
+| Correct policy citation | 41/45 | **44/45** |
 | Guardrail violations | **0** | **0** |
 | Cost per dispute | ~$0.029 | ~$0.030 |
 
-Routing clear duplicates to Claude Haiku matched Sonnet on 9/9 cases at about 1/18 of the cost.
-Final numbers are confirmed once on a held-out set of 15 disputes that's never used for tuning.
+v2 first looked like a regression on dispute type. The cause turned out to be three golden labels that
+contradicted the policy (POL-01.5), not the agent. The labels were fixed by that rule and every version
+was rescored on the same stored runs.
+
+**Confirmed on the held-out set (15 disputes, run once, never used for tuning):** recommendations went from
+6/10 to 10/10, every other accuracy check was 15/15 for both versions, and both had 0 violations. The holdout
+gain (60% to 100%) matches the dev gain (63% to 97%), so the fix generalises rather than fitting dev.
+With only 10 escalations scored, that's a check against overfitting, not a precise rate.
+
+Swapping in Claude Haiku on the 9 clear-duplicate dev cases matched Sonnet on every check at about 1/18 of the
+cost. Those cases were hand-picked by label, so this is a model-substitution test, not yet a working router.
 
 ## Build steps
 
