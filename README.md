@@ -65,7 +65,7 @@ cost. Those cases were hand-picked by label, so this is a model-substitution tes
 4. **Guardrails and tracing**: prompt-injection defenses, PII masking, traces (`step4_trace.py`)
 5. **Evals**: scorecard, guardrail gate, LLM judge, calibration, fault injection (`step5_*`)
 6. **Improvement cycle**: failure buckets, prompt versions, model routing, before/after table (`step6_*`)
-7. **Demo app**: Streamlit (planned)
+7. **Demo app**: Streamlit with four views: Queue, Run (live or replayed, steps streamed), Review (analyst approves or overrides) and Scorecard (`step7_app.py`, `demo/`)
 
 Each step was reviewed by a second model (Codex, read-only). Its reports and the triage of
 every finding are in `reviews/`.
@@ -86,12 +86,14 @@ Create a `.env` with `ANTHROPIC_API_KEY` and the Snowflake settings (`SNOWFLAKE_
 .venv/bin/python step2_run_agent.py --dispute D1006  # triage one dispute
 .venv/bin/python step5_run_evals.py --split dev     # run the agent on the dev set and print the scorecard
 .venv/bin/pytest                      # offline tests, no API calls
+.venv/bin/streamlit run step7_app.py  # the demo app, on localhost only
 ```
 
 ## Repository layout
 
 ```
 agent/      loop, tools, prompts, autonomy rule, guardrails, retrieval, evals, judge
+demo/       the demo app's queries and rules (UI in step7_app.py)
 sql/        Snowflake schema, agent tables, tracing views, eval tables
 policies/   the six policy documents
 data/       generated CSVs

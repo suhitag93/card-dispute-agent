@@ -92,3 +92,16 @@ when it disagrees.
   the final JSON without calling escalate, so the code's system fallback escalated. Verdict: Sonnet stays the default.
 - Holdout, run once (2026-11-30): v1 eval-v1-holdout-20261130-102238, v2 eval-v2-holdout-20261130-102532.
   Recommendation 6/10 -> 10/10, all else 15/15 for both, 0 violations. Don't tune on these results.
+
+## Demo app notes (Step 7)
+- `step7_app.py` is UI only; queries and rules live in `demo/data.py` (offline tests in tests/test_demo.py).
+  Run: `.venv/bin/streamlit run step7_app.py` (localhost only, no login). Streamlit 1.67.0 is pinned.
+- `sql/05_app.sql` adds APP_RUNS (runs started from the app) and ANALYST_REVIEWS. The app never writes DISPUTES.STATUS:
+  queue status is derived from these tables, and Queue/Review ignore eval runs. `step7_reset_demo.py --yes` clears both.
+- Live runs: dev disputes only, ~$0.03 each, capped at 20 per browser session. Runs go through `demo/jobs.py` in a
+  background thread: Streamlit stops and restarts the page script on every click (fast reruns), which would abandon a
+  paid run halfway if it ran in the page. One live job at a time across the whole server; the page polls with
+  `st.fragment(run_every=1)`. Replay mode shows the stored v1/v2 dev eval runs at no cost (the demo fallback).
+- Untrusted text is shown with `plain()` (st.code) or st.json, never markdown/HTML. Live tool results are unwrapped
+  from the <data> envelope and masked before display.
+- Demo script and talking points: reviews/step7_demo_script.md.
