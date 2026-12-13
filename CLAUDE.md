@@ -105,3 +105,12 @@ when it disagrees.
 - Untrusted text is shown with `plain()` (st.code) or st.json, never markdown/HTML. Live tool results are unwrapped
   from the <data> envelope and masked before display.
 - Demo script and talking points: reviews/step7_demo_script.md.
+
+## MCP server notes (add-on, 2026-12-12)
+- `policy_mcp_server.py` exposes only `search_policy` over stdio (mcp 2.3.0, v2 API: `MCPServer`, not FastMCP). It wraps
+  `retrieval.search`; the agent still calls search in-process, so evals stay comparable. Don't add account or credit tools:
+  their checks depend on `RunContext`.
+- Never `print()` in it (stdout is the protocol). It sets `HF_HUB_OFFLINE=1`, so a missing model cache fails with a clear
+  error instead of downloading. Calls aren't written to TOOL_CALLS.
+- `.mcp.json` uses relative paths on purpose (an absolute path would commit the Mac username), so it works from the repo root.
+- Tests: tests/test_policy_mcp_server.py (offline; one starts the real process and checks raw stdout).

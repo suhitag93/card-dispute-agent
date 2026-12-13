@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dispute-policy": {
+      "command": ".venv/bin/python",
+      "args": ["policy_mcp_server.py"]
+    }
+  }
+}

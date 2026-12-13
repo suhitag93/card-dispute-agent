@@ -67,6 +67,8 @@ cost. Those cases were hand-picked by label, so this is a model-substitution tes
 6. **Improvement cycle**: failure buckets, prompt versions, model routing, before/after table (`step6_*`)
 7. **Demo app**: Streamlit with four views: Queue, Run (live or replayed, steps streamed), Review (analyst approves or overrides) and Scorecard (`step7_app.py`, `demo/`)
 
+An add-on outside the original plan, `policy_mcp_server.py`, shares the policy search with other AI tools over MCP (see below).
+
 Each step was reviewed by a second model (Codex, read-only). Its reports and the triage of
 every finding are in `reviews/`.
 
@@ -88,6 +90,22 @@ Create a `.env` with `ANTHROPIC_API_KEY` and the Snowflake settings (`SNOWFLAKE_
 .venv/bin/pytest                      # offline tests, no API calls
 .venv/bin/streamlit run step7_app.py  # the demo app, on localhost only
 ```
+
+## Policy search as an MCP server
+
+`policy_mcp_server.py` exposes one read-only tool, `search_policy`, to any MCP client. It runs locally over stdio
+and uses the same search code as the agent. The tools that read accounts or issue credits are deliberately not
+exposed: their safety checks are tied to a single dispute run.
+
+In Claude Code, open this folder and approve the `dispute-policy` server (it's in `.mcp.json`). To use it from any
+other folder, run this from the repo root:
+
+```bash
+claude mcp add --scope user dispute-policy -- "$PWD/.venv/bin/python" "$PWD/policy_mcp_server.py"
+```
+
+It needs the `.env` above and the policy index. Run `step3_index_policy.py` first: it also downloads the embedding
+model, which the server itself never does. Searches made over MCP are not logged to `TOOL_CALLS`.
 
 ## Repository layout
 
